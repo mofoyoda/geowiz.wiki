@@ -16,3 +16,43 @@ This will just translate our table into a 6MB CSV file, which we're going to imp
 
 ##Importing data
 After logging into CartoDB account we have a choice to work either with datasets or with maps. We'll choose datasets for now.
+
+By choosing Create New 
+
+##Preparing location info for geocoding
+
+Our table has location data, but it is stored in different columns.
+First we have to add an address column to our table. This is easily done in SQL pane of our dataset.
+From there we just have to enter an **SQL** query for creating a new text column.
+
+    ALTER TABLE post ADD COLUMN addr text;
+
+Let's populate the column with formatted address info for each row
+
+    UPDATE post SET addr =
+    (
+     CASE 
+      WHEN "index" IS NOT NULL THEN "index"::text
+      ELSE ''::text 
+     END
+    ) ||
+    (
+     CASE 
+      WHEN region IS NOT NULL AND region != ''::text THEN ', ' || region
+      ELSE ''::text 
+     END
+    ) ||
+    (
+     CASE 
+      WHEN city_1 IS NOT NULL AND city_1 != ''::text THEN  ', ' || city_1
+      ELSE ''::text 
+     END
+    ) ||
+    (
+     CASE 
+      WHEN city IS NOT NULL AND city != ''::text THEN ', ' || city
+      ELSE ''::text 
+     END
+    );
+
+The reason we're using **CASE** statement for every concatenated column is that we want to add a separating comma to parts of an address, but don't want to separate empty values.
